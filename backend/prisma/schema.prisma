@@ -5,3 +5,43 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum EnumPerfilUsuario {
+  ADMINISTRADOR
+  USUARIO
+}
+
+model Usuario {
+  id        String            @id @default(uuid()) @db.Uuid
+  nome      String            @db.VarChar(150)
+  cpf       String            @unique @db.VarChar(11)
+  matricula String            @unique @db.VarChar(20)
+  email     String            @unique @db.VarChar(100)
+  senhaHash String            @map("senha_hash") @db.VarChar(255)
+  perfil    EnumPerfilUsuario @default(USUARIO)
+  ativo     Boolean           @default(true)
+
+  sessoes AuthSession[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([cpf])
+  @@map("usuarios")
+}
+
+model AuthSession {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  jti       String    @unique @db.VarChar(36)
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+
+  usuario Usuario @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("auth_sessions")
+}
