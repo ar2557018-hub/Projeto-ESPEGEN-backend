@@ -1,5 +1,5 @@
 import { prisma } from "../src/database/prisma.js";
-import { seedUsuarios } from "../src/modules/usuarios/seeds/usuarios.seed.js";
+import { seedUsuarios } from "../src/modules/usuarios/seeds/usuario.seed.js";
 
 async function main() {
     console.log("Iniciando execução das seeds...");
