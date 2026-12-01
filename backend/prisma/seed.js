@@ -1,57 +1,17 @@
-import bcrypt from "bcrypt";
 import { prisma } from "../src/database/prisma.js";
+import { seedUsuarios } from "../src/modules/usuarios/seeds/usuarios.seed.js";
 
 async function main() {
-    const usuarios = [
-        {
-            nome: "Administrador de Teste",
-            cpf: "997.082.480-53",
-            matricula: "202600001",
-            email: "admin@hospedamais.test",
-            senha: "Admin@123456",
-            perfil: "ADMINISTRADOR"
-        },
-        {
-            nome: "Usuário de Teste",
-            cpf: "737.800.930-06",
-            matricula: "202600002",
-            email: "usuario@hospedamais.test",
-            senha: "Usuario@123456",
-            perfil: "USUARIO"
-        }
-    ];
+    console.log("Iniciando execução das seeds...");
 
-    for (const usuario of usuarios) {
-        const senhaHash = await bcrypt.hash(usuario.senha, 10);
+    await seedUsuarios();
 
-        await prisma.usuario.upsert({
-            where: {
-                cpf: usuario.cpf
-            },
-            update: {
-                nome: usuario.nome,
-                matricula: usuario.matricula,
-                email: usuario.email,
-                perfil: usuario.perfil,
-                ativo: true
-            },
-            create: {
-                nome: usuario.nome,
-                cpf: usuario.cpf,
-                matricula: usuario.matricula,
-                email: usuario.email,
-                senhaHash,
-                perfil: usuario.perfil
-            }
-        });
-    }
-
-    console.log("Usuários de teste criados com sucesso!");
+    console.log("Todas as seeds foram executadas com sucesso!");
 }
 
 main()
     .catch((error) => {
-        console.error("Erro ao executar Seed:", error);
+        console.error("Erro ao executar Seeds:", error);
         process.exitCode = 1;
     })
     .finally(async () => {
