@@ -21,10 +21,12 @@ model Usuario {
   perfil    EnumPerfilUsuario @default(USUARIO)
   ativo     Boolean           @default(true)
 
-  sessoes AuthSession[]
+  sessoes                   AuthSession[]
+  auditoriasComoResponsavel Auditoria[]   @relation("AuditoriaResponsavel")
 
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt  DateTime    @default(now()) @map("created_at")
+  updatedAt  DateTime    @updatedAt @map("updated_at")
+  auditorias Auditoria[]
 
   @@index([cpf])
   @@map("usuarios")
@@ -44,4 +46,34 @@ model AuthSession {
   @@index([userId])
   @@index([expiresAt])
   @@map("auth_sessions")
+}
+
+enum EnumAcaoAuditoria {
+  CRIACAO
+  ATUALIZACAO
+  EXCLUSAO_LOGICA
+  ATIVACAO
+  DESATIVACAO
+  ALTERACAO_PERFIL
+}
+
+model Auditoria {
+  id                   String            @id @default(uuid()) @db.Uuid
+  usuarioResponsavelId String            @map("usuario_responsavel_id") @db.Uuid
+  acao                 EnumAcaoAuditoria
+  entidade             String            @db.VarChar(100)
+  entidadeId           String?           @map("entidade_id") @db.VarChar(100)
+  detalhes             Json?
+
+  usuarioResponsavel Usuario @relation("AuditoriaResponsavel", fields: [usuarioResponsavelId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  usuario   Usuario? @relation(fields: [usuarioId], references: [id])
+  usuarioId String?  @db.Uuid
+
+  @@index([usuarioResponsavelId])
+  @@index([entidade, entidadeId])
+  @@index([acao])
+  @@index([createdAt])
+  @@map("auditorias")
 }
